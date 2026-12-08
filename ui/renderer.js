@@ -13,7 +13,7 @@ async function init() {
     return;
   }
   $('setup').classList.add('hide'); $('app').classList.remove('hide');
-  $('root').textContent = st.cfg.root; $('key').value = st.cfg.key; $('login').checked = st.login;
+  $('root').textContent = st.cfg.root; $('key').value = st.cfg.key; $('login').checked = st.login; $('awake').checked = st.keepAwake;
   for (const u of st.cfg.servers) { /* shown via peers */ }
   logs = st.logs; renderLogs(); if (st.status) render(st.status);
 }
@@ -80,3 +80,5 @@ $('guide').onclick = e => { if (e.target.id === 'guide') $('guide').classList.ad
 document.addEventListener('click', e => { if (e.target.id === 'nopeers-guide') { e.preventDefault(); openGuide(); } });
 
 $('wan-btn').onclick = async () => { $('wan-btn').disabled = true; await dc.setWan(!(status && status.wan && status.wan.enabled)); $('wan-btn').disabled = false; };
+
+$('awake').onchange = e => dc.setKeepAwake(e.target.checked);

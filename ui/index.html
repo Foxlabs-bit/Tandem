@@ -53,7 +53,7 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--acc)}details p{margin:
     <div class="mut" style="margin-top:8px">This device: <span class="mono" id="ips"></span></div></div>
   <div class="card"><div class="tabs"><button id="t-act" class="on">Activity</button><button id="t-trash">Trash &amp; versions</button></div>
     <div id="act" class="list scroll"></div><div id="trash" class="list scroll hide"></div></div>
-  <div class="card"><div class="row"><label class="row grow" style="margin:0;color:var(--tx)"><input type="checkbox" id="login" style="width:auto"> Launch at login</label><button id="reset">Leave sync group…</button></div></div>
+  <div class="card"><label class="row" style="margin:0 0 10px;color:var(--tx)"><input type="checkbox" id="awake" style="width:auto"> Keep Mac awake while syncing <span class="mut">(stops idle sleep during a transfer; closing the lid can still sleep a laptop)</span></label><div class="row"><label class="row grow" style="margin:0;color:var(--tx)"><input type="checkbox" id="login" style="width:auto"> Launch at login <span class="mut">(also syncs right after wake)</span></label><button id="reset">Leave sync group…</button></div></div>
 </main>
 <div class="modal hide" id="guide"><div class="card">
   <div class="row"><h2 class="grow" style="margin:0">How to pair two devices</h2><button id="guide-x">Close</button></div>
