@@ -2,19 +2,42 @@ name: Release
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
-  mac:
+  build:
     runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [arm64, x64]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm ci
-      - run: npm run dmg:all
+      # Spotlight indexing keeps the DMG volume busy and breaks `hdiutil detach` on runners.
+      - run: sudo mdutil -a -i off || true
+      - name: Build DMG (retry: hdiutil is flaky on CI)
+        run: |
+          for i in 1 2 3; do
+            hdiutil info | grep -o '/Volumes/Install Tandem' | head -1 | xargs -I{} hdiutil detach -force "{}" || true
+            npx electron-builder --mac dmg --${{ matrix.arch }} --publish never && exit 0
+            echo "attempt $i failed"; sleep 10
+          done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dmg-${{ matrix.arch }}
+          path: dist/Tandem-${{ matrix.arch }}.dmg
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: out, merge-multiple: true }
       - uses: softprops/action-gh-release@v2
         with:
-          files: |
-            dist/Tandem-arm64.dmg
-            dist/Tandem-x64.dmg
+          files: out/*.dmg
