@@ -1,0 +1,81 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Tandem</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<style>
+:root{--bg:#111318;--panel:#1a1d24;--line:#2a2e38;--tx:#e8eaf0;--mut:#8b91a0;--acc:#4f8cff;--ok:#3ecf8e;--warn:#f5a524;--err:#ff5d5d}
+@media (prefers-color-scheme:light){:root{--bg:#f5f6f8;--panel:#fff;--line:#e1e4ea;--tx:#1b1e25;--mut:#6b7280}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px -apple-system,BlinkMacSystemFont,sans-serif}
+header{-webkit-app-region:drag;padding:18px 24px 10px 90px;display:flex;align-items:center;gap:12px}
+h1{font-size:16px;margin:0;font-weight:600}.dot{width:9px;height:9px;border-radius:50%;background:var(--mut)}
+.dot.ok{background:var(--ok)}.dot.busy{background:var(--acc);animation:p 1s infinite}.dot.err{background:var(--err)}@keyframes p{50%{opacity:.3}}
+main{padding:0 24px 24px;display:grid;gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:0 0 10px;font-weight:600}
+button,input{font:inherit;color:var(--tx)}input{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+button{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}button:hover{border-color:var(--acc)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}.row{display:flex;gap:8px;align-items:center}.row>*{flex:none}.row>input,.row>.grow{flex:1}
+.mut{color:var(--mut)}.mono{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}.list>div{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}.list>div:first-child{border-top:0}
+.grow{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tag{font-size:11px;padding:2px 7px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}
+.tag.ok{color:var(--ok)}.tag.err{color:var(--err)}.tag.busy{color:var(--acc)}.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button.on{border-color:var(--acc);color:var(--acc)}
+.hide{display:none!important}label{display:block;margin:12px 0 5px;color:var(--mut);font-size:12px}.seg{display:flex;gap:8px}.seg button{flex:1;padding:10px}.seg button.on{border-color:var(--acc);color:var(--acc)}
+.scroll{max-height:220px;overflow:auto}.err-t{color:var(--err);font-size:12px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:24px;z-index:9}
+.modal .card{max-width:560px;max-height:88vh;overflow:auto;width:100%}.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.steps li:first-child{border-top:0}
+.steps li:before{content:counter(s);flex:none;width:24px;height:24px;border-radius:50%;background:var(--acc);color:#fff;font-weight:600;display:flex;align-items:center;justify-content:center;font-size:12px}
+details{margin-top:8px}summary{cursor:pointer;color:var(--acc)}details p{margin:6px 0;color:var(--mut)}
+</style></head><body>
+<header><div class="dot" id="dot"></div><h1 id="title">Tandem</h1><span class="mut grow" id="sub"></span><button id="guidebtn" style="-webkit-app-region:no-drag">Pairing guide</button></header>
+<main id="setup" class="hide">
+  <div class="card">
+    <div class="row"><h2 class="grow">Set up this Mac</h2><button id="guide-setup">How pairing works</button></div>
+    <label>Device name</label><input id="s-name">
+    <label>Folder to sync</label><div class="row"><input id="s-root" readonly placeholder="Choose a folder…"><button id="s-pick">Choose…</button></div>
+    <label>Pairing</label>
+    <div class="seg"><button id="m-new" class="on">First device: create new</button><button id="m-join">Second device: I have a key</button></div>
+    <div id="newbox"><label>Your pairing key (enter this on your other Mac)</label><div class="row"><input id="s-key-new" readonly class="mono"><button id="s-copy">Copy</button></div></div>
+    <div id="joinbox" class="hide"><label>Pairing key from your other Mac</label><input id="s-key-join" class="mono" placeholder="paste key"></div>
+    <p class="mut">Both Macs need the same key. Existing files in the folder are merged — nothing is overwritten without a copy in Trash.</p>
+    <div class="row"><span class="err-t grow" id="s-err"></span><button class="pri" id="s-go">Start syncing</button></div>
+  </div>
+</main>
+<main id="app" class="hide">
+  <div class="card"><h2>Folder</h2>
+    <div class="row"><div class="grow mono" id="root"></div><button id="open">Open in Finder</button><button id="syncnow">Sync now</button></div>
+    <div class="mut" id="stats" style="margin-top:8px"></div></div>
+  <div class="card"><h2>Internet</h2>
+    <div class="row"><div class="grow"><b id="wan-title">Sync when you're not on the same Wi-Fi</b>
+      <div class="mut" id="wan-sub">No server needed. Your Macs find each other through the internet and connect directly, end-to-end encrypted.</div></div>
+      <button class="pri" id="wan-btn">Connect over internet</button></div></div>
+  <div class="card"><h2>Devices</h2><div class="list" id="peers"></div>
+    <div class="mut" id="nopeers" style="padding:6px 0">No other device yet. On your other Mac, install Tandem and join with the key below. See the <a href="#" id="nopeers-guide" style="color:var(--acc)">pairing guide</a>.</div>
+    <div class="row" style="margin-top:10px"><input id="srv" placeholder="Optional server, e.g. http://my-server:8384"><button id="addsrv">Add server</button></div></div>
+  <div class="card"><h2>Pairing key</h2><div class="row"><input id="key" readonly class="mono"><button id="copykey">Copy</button></div>
+    <div class="mut" style="margin-top:8px">This device: <span class="mono" id="ips"></span></div></div>
+  <div class="card"><div class="tabs"><button id="t-act" class="on">Activity</button><button id="t-trash">Trash &amp; versions</button></div>
+    <div id="act" class="list scroll"></div><div id="trash" class="list scroll hide"></div></div>
+  <div class="card"><div class="row"><label class="row grow" style="margin:0;color:var(--tx)"><input type="checkbox" id="login" style="width:auto"> Launch at login</label><button id="reset">Leave sync group…</button></div></div>
+</main>
+<div class="modal hide" id="guide"><div class="card">
+  <div class="row"><h2 class="grow" style="margin:0">How to pair two devices</h2><button id="guide-x">Close</button></div>
+  <ol class="steps">
+    <li><div><b>Install Tandem on both Macs</b><div class="mut">Run it on each Mac. Both must be on the same Wi-Fi/network for direct syncing.</div></div></li>
+    <li><div><b>Mac #1: create the pairing key</b><div class="mut">On first launch pick the folder to sync and choose <i>First device: create new</i>. Copy the key shown (it is also under <i>Pairing key</i> in the main window).</div></div></li>
+    <li><div><b>Send the key to Mac #2</b><div class="mut">AirDrop, Messages, or a password manager. Anyone with the key can access your files, so keep it private.</div></div></li>
+    <li><div><b>Mac #2: join</b><div class="mut">Pick a folder (an empty one, or one with files to merge), choose <i>Second device: I have a key</i>, paste it and press Start syncing.</div></div></li>
+    <li><div><b>Wait a few seconds</b><div class="mut">Mac #2 appears under <i>Devices</i> on Mac #1 (and vice versa) with status "synced". Files then flow both ways automatically.</div></div></li>
+  </ol>
+  <details><summary>Devices aren't finding each other</summary>
+    <p>Check both are on the same Wi-Fi (guest networks and some routers block device-to-device traffic).</p>
+    <p>If macOS asks "Allow Tandem to accept incoming connections?" choose Allow. Also check System Settings &gt; Privacy &amp; Security &gt; Local Network allows Tandem.</p>
+    <p>Confirm both keys match exactly. A wrong key shows "Wrong pairing key" in Devices.</p>
+  </details>
+  <details><summary>Syncing when not on the same network</summary>
+    <p>Press <b>Connect over internet</b> on both Macs (no server needed). They find each other using the pairing key and connect directly. Both Macs must be running Tandem and online. On rare strict networks (e.g. some corporate or mobile hotspots) a direct connection can't be made; then use a server:</p>
+    <p>Run the optional server (<span class="mono">node server.js --key KEY</span>) on an always-on machine, then on each Mac use <i>Devices &gt; Add server</i> with its URL, e.g. http://my-server:8384. Use a VPN such as Tailscale or HTTPS for safety.</p>
+  </details>
+  <details><summary>What happens to existing files?</summary>
+    <p>Files are merged. If both Macs have a different file with the same name, both are kept (one as a "conflict" copy). Anything sync deletes or replaces goes to Trash &amp; versions for 30 days.</p>
+  </details>
+  <div class="row" style="margin-top:14px"><span class="mut grow">Your key:</span><input id="guide-key" readonly class="mono" style="max-width:260px"><button id="guide-copy">Copy</button></div>
+</div></div>
+<script src="renderer.js"></script></body></html>
