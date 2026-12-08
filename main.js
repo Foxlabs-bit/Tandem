@@ -33,7 +33,7 @@ function createWindow() {
   win.on('closed', () => { win = null; });
 }
 
-function send(ch, payload) { if (win && !win.isDestroyed()) win.webContents.send(ch, payload); }
+function send(ch, payload) { try { if (win && !win.isDestroyed()) win.webContents.send(ch, payload); } catch {} }
 
 async function startNode() {
   if (node) { await node.stop(); node = null; }

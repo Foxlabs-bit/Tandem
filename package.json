@@ -52,7 +52,7 @@
     "hyperdht": "^6.37.0"
   },
   "devDependencies": {
-    "electron": "^33.0.0",
+    "electron": "^45.6.1",
     "electron-builder": "^25.1.8"
   },
   "author": "Tandem"
