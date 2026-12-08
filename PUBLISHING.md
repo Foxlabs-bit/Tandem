@@ -30,3 +30,8 @@ Bump `version` in package.json, commit, push, then `git tag v1.0.1 && git push o
 ## Heads-up
 - The app is ad-hoc signed, not notarized (that needs a $99/yr Apple Developer account), so users must run the `xattr` command or right-click → Open on first launch. The site explains this.
 - Public repo = public code. Never commit your pairing key or `server-state/`.
+
+## Website on Vercel (instead of GitHub Pages)
+1. vercel.com → Add New → Project → import `Foxlabs-bit/Tandem`.
+2. Set **Root Directory** to `docs`, **Framework Preset** to "Other", leave Build Command empty, then Deploy.
+3. Every `git push` to `main` redeploys. Download buttons use the latest GitHub release.
