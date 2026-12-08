@@ -19,7 +19,7 @@ jobs:
       - run: npm ci
       # Spotlight indexing keeps the DMG volume busy and breaks `hdiutil detach` on runners.
       - run: sudo mdutil -a -i off || true
-      - name: Build DMG (retry: hdiutil is flaky on CI)
+      - name: Build DMG (with retries, hdiutil is flaky on CI)
         run: |
           for i in 1 2 3; do
             hdiutil info | grep -o '/Volumes/Install Tandem' | head -1 | xargs -I{} hdiutil detach -force "{}" || true
